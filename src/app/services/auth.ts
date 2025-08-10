@@ -1,45 +1,51 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
-import { environment } from '../../environments/environment.development';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../environments/environment.development';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Auth {
-  constructor(private http: HttpClient) {}
+  role: string = '';
   private baseUrl = environment.baseUrl;
-  private loggedIn = new BehaviorSubject<boolean>(false);
 
-  isLoggedIn$ = this.loggedIn.asObservable();
+  private loggedIn = new BehaviorSubject<boolean>(this.isAuthenticated());
 
-  setLoggedIn(status: boolean) {
-    this.loggedIn.next(status);
-  }
+  constructor(private http: HttpClient) {}
 
-  isLoggedInNow(): boolean {
-    return this.loggedIn.value;
+  get isLoggedIn$(): Observable<boolean> {
+    return this.loggedIn.asObservable();
   }
 
   login(payload: { email: string; password: string }): Observable<any> {
     return this.http.post(`${this.baseUrl}/User/login`, payload).pipe(
       tap((response: any) => {
+        this.role = response.data.role;
         localStorage.setItem('token', response.data.token);
-        this.setLoggedIn(true);
+        localStorage.setItem('userId', response.data.id);
+        this.loggedIn.next(true);
       })
     );
   }
 
-  getToken(): string | null {
-    return localStorage.getItem('token');
+  logout() {
+    localStorage.removeItem('token');
+    this.loggedIn.next(false);
   }
 
   isAuthenticated(): boolean {
     return !!this.getToken();
   }
 
-  logout() {
-    localStorage.removeItem('token');
-    this.setLoggedIn(false);
+  getToken(): string | null {
+    return localStorage.getItem('token');
+  }
+  getUserId(): string | null {
+    return localStorage.getItem('userId');
+  }
+
+  isAdmin(): boolean {
+    return this.role === 'Admin';
   }
 }

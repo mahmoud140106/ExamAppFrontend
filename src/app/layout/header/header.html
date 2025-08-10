@@ -36,14 +36,32 @@
 </nav> -->
 
 <nav class="navbar navbar-expand-lg navbar-light bg-light px-3">
-  <a class="navbar-brand" routerLink="/">Exam System</a>
+  <!-- <a class="navbar-brand" routerLink="/">Exam System</a> -->
+  <h2
+    style="
+      font-family: 'Pacifico', cursive;
+      font-size: 2rem;
+      color: #28a745;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+      letter-spacing: 2px;
+      padding-bottom: 10px;
+      margin-right: 14px;
+      cursor: pointer;
+    "
+    routerLink="/"
+  >
+    QuizNest
+  </h2>
 
   <a class="nav-link" routerLink="/">Home</a>
   <ul class="navbar-nav ms-auto d-flex align-items-center">
     <li class="nav-item mx-1">
       <div class="theme-toggle-container" (click)="toggleTheme()">
         <div class="theme-toggle-circle" [class.move-left]="darkMode">
-          {{ darkMode ? "🌞" : "🌙" }}
+          <i
+            class="bi"
+            [ngClass]="darkMode ? 'bi-sun-fill' : 'bi-moon-fill'"
+          ></i>
         </div>
       </div>
     </li>
@@ -58,10 +76,16 @@
 
     <ng-template #logged>
       <li class="nav-item mx-1">
-        <a class="nav-link" routerLink="/dashboard">Dashboard</a>
+        <a class="nav-link" [routerLink]="['/profile', studentId]">
+          <i class="fa fa-user"></i>
+          Profile</a
+        >
       </li>
       <li class="nav-item mx-1">
-        <a class="nav-link cursor-pointer" (click)="logout()">Logout</a>
+        <a class="nav-link cursor-pointer" (click)="logout()">
+          <i class="fa fa-sign-out-alt"></i>
+          Logout</a
+        >
       </li>
     </ng-template>
   </ul>

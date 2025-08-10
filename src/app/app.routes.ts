@@ -10,6 +10,10 @@ import { AdminDashboard } from './pages/admin-dashboard/admin-dashboard';
 import { authGuard } from './guards/auth-guard';
 import { EditQuestion } from './pages/admin-dashboard/edit-question/edit-question';
 import { MainLayout } from './layout/main-layout/main-layout';
+import { ShowResult } from './pages/show-result/show-result';
+import { isAdminGuard } from './guards/is-admin-guard';
+import { Profile } from './pages/profile/profile';
+import { ShowExam } from './pages/admin-dashboard/show-exam/show-exam';
 
 export const routes: Routes = [
   {
@@ -18,11 +22,6 @@ export const routes: Routes = [
     children: [
       { path: '', component: Home },
       {
-        path: 'take-exam',
-        component: TakeExam,
-        canActivate: [authGuard],
-      },
-      {
         path: 'login',
         component: Login,
       },
@@ -30,20 +29,70 @@ export const routes: Routes = [
         path: 'register',
         component: Register,
       },
+      { path: 'profile/:studentId', component: Profile, canActivate: [authGuard] },
+      {
+        path: 'show-result/:resultId',
+        component: ShowResult,
+        canActivate: [authGuard],
+      },
     ],
+  },
+  {
+    path: 'take-exam/:examId',
+    component: TakeExam,
+    canActivate: [authGuard],
   },
 
   {
     path: 'dashboard',
     component: AdminDashboard,
-    canActivate: [authGuard],
+    canActivate: [authGuard,
+      isAdminGuard
+    ],
     children: [
       {
         path: 'exams',
+        pathMatch: 'full',
         loadComponent: () =>
           import('./pages/admin-dashboard/all-exams/all-exams').then(
             (m) => m.AllExams
           ),
+      },
+      {
+        path: 'students',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./pages/admin-dashboard/students/students').then(
+            (m) => m.AllStudents
+          ),
+      },
+      {
+        path: 'student/result/:studentId',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./pages/admin-dashboard/show-result/show-result').then(
+            (m) => m.ShowResults
+          ),
+      },
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./pages/admin-dashboard/statistics/statistics').then(
+            (m) => m.StatisticsComponent
+          ),
+      },
+      {
+        path: 'statistics',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./pages/admin-dashboard/statistics/statistics').then(
+            (m) => m.StatisticsComponent
+          ),
+      },
+      {
+        path: 'exams/:id',
+        component: ShowExam,
       },
       {
         path: 'question/add/:examId',
@@ -56,6 +105,11 @@ export const routes: Routes = [
         data: { isEditMode: true },
       },
     ],
+  },
+
+  {
+    path: "student/result/:studentId",
+    component: ShowResult,
   },
   { path: '**', component: NotFound },
 ];
